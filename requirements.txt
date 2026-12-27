@@ -1,0 +1,45 @@
+# Core Brain / Routing
+cactus-needle>=3.2.8
+
+# Embeddings & Semantic Tool Router (Phase 12)
+numpy
+onnxruntime
+tokenizers
+
+# Voice In (STT & Audio Capture) - Phase 2
+faster-whisper
+ctranslate2
+sounddevice
+
+# Voice Out (TTS & Persona) - Phase 3 & 4
+piper-tts
+kokoro-onnx
+soundfile
+pywin32; sys_platform == "win32"
+
+# Native System Control & Hardware Management (Windows)
+pycaw; sys_platform == "win32"
+comtypes; sys_platform == "win32"
+screen_brightness_control; sys_platform == "win32"
+
+# Generic Shell Retrieval, Dataset Parsing & Telemetry
+psutil
+rapidfuzz
+pandas
+fastparquet
+
+# Live Web Research & Scraping (Phase 13)
+ddgs
+beautifulsoup4
+
+# Workspace Document Parsing (Phase 8.5)
+pypdf
+python-docx
+
+# Desktop Web UI (Legacy HUD in app.py) & Test Client
+fastapi
+uvicorn
+websockets
+httpx
+
+

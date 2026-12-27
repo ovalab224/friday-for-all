@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F.R.I.D.A.Y. — Neural AI Companion</title>
+  <style>
+    :root {
+      --bg-base: #06090e;
+      --bg-card: rgba(14, 22, 34, 0.75);
+      --bg-card-border: rgba(0, 240, 255, 0.25);
+      --neon-cyan: #00f0ff;
+      --neon-blue: #0088ff;
+      --neon-green: #00ff88;
+      --neon-amber: #ffaa00;
+      --neon-purple: #bd00ff;
+      --neon-red: #ff2255;
+      --text-main: #e2f1f8;
+      --text-dim: #7a94a6;
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Consolas", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 50% 30%, rgba(0, 240, 255, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 10% 80%, rgba(0, 136, 255, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(189, 0, 255, 0.04) 0%, transparent 40%);
+    }
+
+    /* Top Navigation / HUD Bar */
+    header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+      background: rgba(6, 9, 14, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px var(--neon-cyan);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--neon-cyan);
+      letter-spacing: 1px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan);
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .persona-toggle {
+      display: flex;
+      background: rgba(14, 22, 34, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 24px;
+      padding: 3px;
+    }
+
+    .persona-btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 18px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      color: var(--text-dim);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .persona-btn.active {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-icon {
+      background: rgba(14, 22, 34, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Main Grid Layout */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr 380px;
+      gap: 16px;
+      padding: 16px 20px;
+      overflow: hidden;
+    }
+
+    /* Glass Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 12px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* Left Sidebar: Telemetry & Memory */
+    .metric-row {
+      margin-bottom: 16px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue));
+      border-radius: 3px;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+
+    .reminders-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reminder-card {
+      background: rgba(0, 240, 255, 0.04);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .reminder-title {
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .reminder-time {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--neon-cyan);
+    }
+
+    /* Agent Swarm Task Cards */
+    .tasks-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: rgba(14, 22, 34, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .task-card.running {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    .task-card.waiting_approval {
+      border-color: #c084fc;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.25);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-id {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    .task-status-pill {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .task-status-pill.queued {
+      background: rgba(255, 170, 0, 0.15);
+      border: 1px solid var(--neon-amber);
+      color: var(--neon-amber);
+    }
+
+    .task-status-pill.running {
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      animation: pulse-dot 1.5s infinite;
+    }
+
+    .task-status-pill.completed {
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .task-status-pill.waiting_approval {
+      background: rgba(255, 170, 0, 0.2);
+      border: 1px solid #c084fc;
+      color: #e9d5ff;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);
+      animation: pulse-dot 1.5s infinite;
+    }
+
+    .task-status-pill.failed, .task-status-pill.cancelled {
+      background: rgba(255, 34, 85, 0.15);
+      border: 1px solid var(--neon-red);
+      color: var(--neon-red);
+    }
+
+    .task-goal {
+      font-weight: 600;
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .task-step-log {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 5px 8px;
+      border-radius: 4px;
+      border-left: 2px solid var(--neon-cyan);
+      max-height: 60px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+
+    .btn-cancel-task {
+      align-self: flex-end;
+      background: rgba(255, 34, 85, 0.15);
+      border: 1px solid rgba(255, 34, 85, 0.5);
+      border-radius: 12px;
+      color: var(--neon-red);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel-task:hover {
+      background: var(--neon-red);
+      color: #ffffff;
+      box-shadow: 0 0 8px var(--neon-red);
+    }
+
+    /* Center Stage: Neural Arc Reactor */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #reactor-canvas {
+      width: 100%;
+      height: 70%;
+      max-height: 480px;
+    }
+
+    .status-hud {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .state-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 15px var(--neon-cyan);
+      transition: all 0.3s ease;
+    }
+
+    .state-subtitle {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* Right Panel: Conversation Stream */
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .chat-bubble {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+    }
+
+    .chat-sender {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: var(--text-dim);
+    }
+
+    .chat-bubble.user .chat-sender {
+      text-align: right;
+      color: var(--neon-blue);
+    }
+
+    .chat-bubble.assistant .chat-sender {
+      color: var(--neon-cyan);
+    }
+
+    .chat-content {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .chat-bubble.user .chat-content {
+      background: rgba(0, 136, 255, 0.15);
+      border: 1px solid rgba(0, 136, 255, 0.4);
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .chat-bubble.assistant .chat-content {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: #f0faff;
+      border-bottom-left-radius: 2px;
+    }
+
+    .chat-badge-tool {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      color: var(--neon-green);
+      border-radius: 4px;
+    }
+
+    /* Bottom Command Bar */
+    footer {
+      padding: 12px 24px 16px;
+      background: rgba(6, 9, 14, 0.95);
+      border-top: 1px solid rgba(0, 240, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip {
+      padding: 5px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--neon-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+    }
+
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(14, 22, 34, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 30px;
+      padding: 6px 8px 6px 20px;
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .input-bar:focus-within {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    #command-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #ffffff;
+      font-family: var(--font-main);
+      user-select: text;
+    }
+
+    #command-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+      border: none;
+      border-radius: 20px;
+      padding: 8px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #06090e;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-send:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    .mic-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mic-button.active {
+      background: var(--neon-red);
+      border-color: var(--neon-red);
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--neon-red);
+      animation: pulse-dot 1.2s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation HUD -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">F</div>
+      <div>
+        <div class="brand-title">FRIDAY</div>
+        <div class="brand-sub">Neural Autonomous Assistant</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="persona-toggle">
+        <button class="persona-btn active" id="btn-friday" onclick="setPersona('friday')">FRIDAY</button>
+        <button class="persona-btn" id="btn-jarvis" onclick="setPersona('jarvis')">JARVIS</button>
+      </div>
+
+      <div class="badge" id="hud-status">
+        <span class="badge-dot" id="hud-dot"></span>
+        <span id="hud-text">STANDBY</span>
+      </div>
+
+      <button class="btn-icon" id="btn-mute" title="Toggle Mic" onclick="toggleMic()">
+        <svg id="mic-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main HUD Layout -->
+  <main>
+    <!-- Left Column: Telemetry & Memory -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>System Telemetry</span>
+        <span style="font-size: 9px; opacity: 0.7;">LIVE</span>
+      </div>
+      <div class="panel-body">
+        <div class="metric-row">
+          <div class="metric-label">
+            <span>CPU HEADROOM</span>
+            <span id="metric-cpu">0%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill" id="bar-cpu" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-label">
+            <span>RAM CAPACITY</span>
+            <span id="metric-ram">0%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill" id="bar-ram" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-label">
+            <span>TTS ENGINE</span>
+            <span id="metric-tts" style="color: var(--neon-cyan);">PIPER (82ms)</span>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-label">
+            <span>CLOUD BRAIN CASCADE</span>
+            <span style="color: var(--neon-green);">OPENROUTER → GEMINI</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div class="panel-header" style="padding: 0 0 8px 0; border: none;">
+            <span>ACTIVE REMINDERS</span>
+            <span id="reminders-count">0</span>
+          </div>
+          <div class="reminders-list" id="reminders-container">
+            <div style="color: var(--text-dim); font-size: 11px; text-align: center; padding: 12px 0;">No active reminders</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div class="panel-header" style="padding: 0 0 8px 0; border: none;">
+            <span>ACTIVE AGENT TASKS</span>
+            <span id="tasks-count">0</span>
+          </div>
+          <div class="tasks-list" id="tasks-container">
+            <div style="color: var(--text-dim); font-size: 11px; text-align: center; padding: 12px 0;">No active background tasks</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Arc Reactor Core -->
+    <section class="center-stage">
+      <canvas id="reactor-canvas"></canvas>
+      <div class="status-hud">
+        <div class="state-title" id="core-state-text">INITIALIZING</div>
+        <div class="state-subtitle" id="core-sub-text">Connecting to neural core...</div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Dialogue Feed -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>Dialogue Stream</span>
+        <span style="font-size: 9px; opacity: 0.7;">TEMPORAL</span>
+      </div>
+      <div class="chat-stream" id="chat-stream">
+        <div class="chat-bubble assistant">
+          <div class="chat-sender">FRIDAY // CORE</div>
+          <div class="chat-content">Neural audio loop activated. Standing by for voice or direct input.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Interactive Bar -->
+  <footer>
+    <div class="quick-chips">
+      <div class="chip" onclick="sendQuickChip('what is my ip address')">Check IP Address</div>
+      <div class="chip" onclick="sendQuickChip('list files in current directory')">List Files</div>
+      <div class="chip" onclick="sendQuickChip('open notepad')">Open Notepad</div>
+      <div class="chip" onclick="sendQuickChip('remind me to take a break in 5 minutes')">Set 5-Min Reminder</div>
+      <div class="chip" onclick="sendQuickChip('tell me a joke')">Tell a Joke</div>
+      <div class="chip" onclick="sendQuickChip('system status')">System Diagnostics</div>
+    </div>
+
+    <div class="input-bar">
+      <button class="mic-button" id="mic-toggle-btn" title="Toggle Mic" onclick="toggleMic()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+        </svg>
+      </button>
+      <input type="text" id="command-input" placeholder="Speak, or type a command (e.g. 'open chrome', 'remind me to call mom at 6pm')..." onkeydown="handleInputKey(event)">
+      <button class="btn-send" onclick="submitCommand()">TRANSMIT</button>
+    </div>
+  </footer>
+
+  <script>
+    // --- State & Config ---
+    let currentPersona = "friday";
+    let currentState = "IDLE";
+    let isMuted = false;
+    let ws = null;
+
+    // --- Canvas Arc Reactor Animation ---
+    const canvas = document.getElementById("reactor-canvas");
+    const ctx = canvas.getContext("2d");
+    let animationId = null;
+    let rotationAngle = 0;
+    let pulseScale = 1;
+    let pulseDirection = 1;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight * 0.7;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Color palette based on state
+    const STATE_THEMES = {
+      IDLE: { core: "#00f0ff", outer: "#0088ff", glow: "rgba(0, 240, 255, 0.4)", label: "SYSTEM ONLINE", sub: "Listening for commands..." },
+      LISTENING: { core: "#00ff88", outer: "#00ffcc", glow: "rgba(0, 255, 136, 0.6)", label: "LISTENING", sub: "Acoustic input detected..." },
+      TRANSCRIBING: { core: "#ffbb00", outer: "#ff8800", glow: "rgba(255, 187, 0, 0.6)", label: "TRANSCRIBING", sub: "Processing acoustic tokens..." },
+      THINKING: { core: "#bd00ff", outer: "#7000ff", glow: "rgba(189, 0, 255, 0.6)", label: "PROCESSING", sub: "Executing neural reasoning..." },
+      SPEAKING: { core: "#00f0ff", outer: "#ffffff", glow: "rgba(0, 240, 255, 0.8)", label: "SPEAKING", sub: "Transmitting vocal response..." },
+      MUTED: { core: "#ff2255", outer: "#aa1133", glow: "rgba(255, 34, 85, 0.4)", label: "MIC MUTED", sub: "Voice input suspended" }
+    };
+
+    function drawReactor() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const baseRadius = Math.min(cx, cy) * 0.55;
+
+      const themeKey = isMuted ? "MUTED" : (STATE_THEMES[currentState] ? currentState : "IDLE");
+      const theme = STATE_THEMES[themeKey];
+
+      // Dynamic speed & pulsing
+      let speed = 0.015;
+      if (currentState === "THINKING") speed = 0.04;
+      if (currentState === "LISTENING") speed = 0.025;
+      if (currentState === "SPEAKING") speed = 0.03;
+
+      rotationAngle += speed;
+
+      // Pulse calculation
+      if (currentState === "SPEAKING" || currentState === "LISTENING") {
+        pulseScale += 0.01 * pulseDirection;
+        if (pulseScale > 1.15) pulseDirection = -1;
+        if (pulseScale < 0.95) pulseDirection = 1;
+      } else {
+        pulseScale = 1 + Math.sin(rotationAngle * 2) * 0.04;
+      }
+
+      const r = baseRadius * pulseScale;
+
+      // 1. Central Ambient Glow
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.5);
+      grad.addColorStop(0, theme.glow);
+      grad.addColorStop(0.6, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Outer Segmented Ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotationAngle);
+      ctx.strokeStyle = theme.outer;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = theme.outer;
+      ctx.shadowBlur = 10;
+
+      const segments = 12;
+      const arcLen = (Math.PI * 2) / segments;
+      for (let i = 0; i < segments; i++) {
+        if (i % 2 === 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r, i * arcLen, (i + 0.75) * arcLen);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 3. Counter-rotating inner ring with data nodes
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-rotationAngle * 1.4);
+      ctx.strokeStyle = theme.core;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Orbiting energy nodes
+      const nodeCount = 6;
+      for (let i = 0; i < nodeCount; i++) {
+        const a = (i * Math.PI * 2) / nodeCount;
+        const nx = Math.cos(a) * r * 0.75;
+        const ny = Math.sin(a) * r * 0.75;
+        ctx.fillStyle = theme.core;
+        ctx.shadowColor = theme.core;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 4. Central Solid Reactor Core
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = theme.core;
+      ctx.shadowColor = theme.core;
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner Core Pupil
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      animationId = requestAnimationFrame(drawReactor);
+    }
+    drawReactor();
+
+    // --- UI Update Helpers ---
+    function updateState(newState, detail) {
+      currentState = newState;
+      const themeKey = isMuted ? "MUTED" : (STATE_THEMES[newState] ? newState : "IDLE");
+      const theme = STATE_THEMES[themeKey];
+
+      const stateTextEl = document.getElementById("core-state-text");
+      const subTextEl = document.getElementById("core-sub-text");
+      const hudTextEl = document.getElementById("hud-text");
+      const hudDotEl = document.getElementById("hud-dot");
+
+      stateTextEl.innerText = theme.label;
+      stateTextEl.style.color = theme.core;
+      stateTextEl.style.textShadow = `0 0 15px ${theme.core}`;
+
+      subTextEl.innerText = detail || theme.sub;
+      hudTextEl.innerText = theme.label;
+      hudDotEl.style.background = theme.core;
+      hudDotEl.style.boxShadow = `0 0 8px ${theme.core}`;
+    }
+
+    function addChatMessage(role, text, toolBadge) {
+      const stream = document.getElementById("chat-stream");
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble ${role}`;
+
+      const sender = document.createElement("div");
+      sender.className = "chat-sender";
+      sender.innerText = role === "user" ? "USER // VOICE" : `${currentPersona.toUpperCase()} // COGNITION`;
+
+      const content = document.createElement("div");
+      content.className = "chat-content";
+      content.innerText = text;
+
+      if (toolBadge) {
+        const badge = document.createElement("div");
+        badge.className = "chat-badge-tool";
+        badge.innerText = `⚙ ${toolBadge}`;
+        content.appendChild(badge);
+      }
+
+      bubble.appendChild(sender);
+      bubble.appendChild(content);
+      stream.appendChild(bubble);
+
+      // Auto scroll to bottom
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function updateTelemetry(data) {
+      if (data.cpu !== undefined) {
+        document.getElementById("metric-cpu").innerText = `${data.cpu}%`;
+        document.getElementById("bar-cpu").style.width = `${data.cpu}%`;
+      }
+      if (data.ram !== undefined) {
+        document.getElementById("metric-ram").innerText = `${data.ram}%`;
+        document.getElementById("bar-ram").style.width = `${data.ram}%`;
+      }
+      if (data.tts) {
+        document.getElementById("metric-tts").innerText = data.tts;
+      }
+      if (data.reminders) {
+        renderReminders(data.reminders);
+      }
+    }
+
+    let tasksMap = new Map();
+
+    function renderTasks() {
+      const container = document.getElementById("tasks-container");
+      const countEl = document.getElementById("tasks-count");
+      if (!container || !countEl) return;
+
+      const tasks = Array.from(tasksMap.values());
+      const runningCount = tasks.filter(t => t.status === "RUNNING" || t.status === "QUEUED" || t.status === "WAITING_APPROVAL").length;
+      countEl.innerText = runningCount > 0 ? `${runningCount} active` : tasks.length;
+
+      if (tasks.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-dim); font-size: 11px; text-align: center; padding: 12px 0;">No active background tasks</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      tasks.forEach(t => {
+        const card = document.createElement("div");
+        card.className = `task-card ${t.status.toLowerCase()}`;
+
+        const statusClass = t.status.toLowerCase();
+        let stepText = "";
+        if (t.steps && t.steps.length > 0) {
+          const lastStep = t.steps[t.steps.length - 1];
+          if (lastStep.action) {
+            stepText = `Step ${lastStep.step}: ⚙ ${lastStep.action} -> ${lastStep.observation || lastStep.thought}`;
+          } else {
+            stepText = `Step ${lastStep.step}: ${lastStep.thought || lastStep.final_answer || 'In progress'}`;
+          }
+        } else if (t.status === "QUEUED") {
+          stepText = "Queued for worker execution...";
+        } else if (t.status === "RUNNING") {
+          stepText = "Agent thinking & planning...";
+        } else if (t.status === "WAITING_APPROVAL") {
+          stepText = `⚠️ Waiting for confirmation: ${t.result || 'Requires user approval'}`;
+        } else if (t.result) {
+          stepText = `Result: ${t.result}`;
+        } else if (t.error) {
+          stepText = `Error: ${t.error}`;
+        }
+
+        let cancelBtn = "";
+        if (t.status === "RUNNING" || t.status === "QUEUED" || t.status === "WAITING_APPROVAL") {
+          cancelBtn = `<button class="btn-cancel-task" onclick="cancelTask('${t.task_id}')">✕ CANCEL</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="task-header">
+            <span class="task-id">#${t.task_id}</span>
+            <span class="task-status-pill ${statusClass}">${t.status}</span>
+          </div>
+          <div class="task-goal">${t.goal}</div>
+          <div class="task-step-log">${stepText}</div>
+          ${cancelBtn}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function cancelTask(taskId) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "cancel_task", task_id: taskId }));
+      } else {
+        fetch("/api/tasks/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task_id: taskId })
+        }).catch(err => console.error("Cancel task error:", err));
+      }
+    }
+
+    function renderReminders(reminders) {
+      const container = document.getElementById("reminders-container");
+      const countEl = document.getElementById("reminders-count");
+      countEl.innerText = reminders.length;
+
+      if (reminders.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-dim); font-size: 11px; text-align: center; padding: 12px 0;">No active reminders</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      reminders.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "reminder-card";
+        card.innerHTML = `
+          <div class="reminder-title">${r.content || r.task}</div>
+          <div class="reminder-time">⏰ ${r.time_friendly || r.event_time_absolute || 'Upcoming'}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // --- User Controls ---
+    function setPersona(persona) {
+      currentPersona = persona;
+      document.getElementById("btn-friday").classList.toggle("active", persona === "friday");
+      document.getElementById("btn-jarvis").classList.toggle("active", persona === "jarvis");
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "set_persona", persona: persona }));
+      }
+    }
+
+    function toggleMic() {
+      isMuted = !isMuted;
+      const btn = document.getElementById("mic-toggle-btn");
+      btn.classList.toggle("active", isMuted);
+      updateState(isMuted ? "MUTED" : "IDLE");
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "toggle_mic", muted: isMuted }));
+      }
+    }
+
+    function sendQuickChip(text) {
+      document.getElementById("command-input").value = text;
+      submitCommand();
+    }
+
+    function handleInputKey(e) {
+      if (e.key === "Enter") {
+        submitCommand();
+      }
+    }
+
+    function submitCommand() {
+      const input = document.getElementById("command-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      addChatMessage("user", text);
+      input.value = "";
+      updateState("THINKING", "Processing command...");
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "text_command", text: text, persona: currentPersona }));
+      } else {
+        // Fallback REST endpoint if WebSocket is reconnecting
+        fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text, persona: currentPersona })
+        }).catch(err => console.error("API error:", err));
+      }
+    }
+
+    // --- WebSocket Connection ---
+    function connectWebSocket() {
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${window.location.host}/ws`;
+
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        updateState("IDLE", "System connected and ready.");
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === "state") {
+            updateState(msg.state, msg.detail);
+          } else if (msg.type === "transcript") {
+            addChatMessage(msg.role, msg.text, msg.tool);
+          } else if (msg.type === "telemetry") {
+            updateTelemetry(msg);
+          } else if (msg.type === "task_update") {
+            if (msg.task) {
+              tasksMap.set(msg.task.task_id, msg.task);
+              renderTasks();
+            }
+          } else if (msg.type === "task_list") {
+            if (Array.isArray(msg.tasks)) {
+              msg.tasks.forEach(t => tasksMap.set(t.task_id, t));
+              renderTasks();
+            }
+          }
+        } catch (e) {
+          console.error("WS Parse error:", e);
+        }
+      };
+
+      ws.onclose = () => {
+        updateState("IDLE", "Connection dropped. Reconnecting...");
+        setTimeout(connectWebSocket, 2000);
+      };
+
+      ws.onerror = (err) => {
+        console.warn("WebSocket error:", err);
+      };
+    }
+
+    connectWebSocket();
+  </script>
+</body>
+</html>

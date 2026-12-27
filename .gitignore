@@ -1,0 +1,52 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Model weights, optional binaries & large runtime files
+model/
+tools/
+bin/
+**/bin/
+*.gguf
+*.bin
+*.pt
+*.safetensors
+*.onnx
+
+# Runtime databases & personal state (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak*
+.hardware_profile.json
+.setup_ready
+
+# Audio & temporary buffers
+*.wav
+*.mp3
+*.tmp
+*.log
+
+# Operating System & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Secrets & environment configurations (keep .env.example)
+.env
+.env.*
+!.env.example
+.api_keys.json
